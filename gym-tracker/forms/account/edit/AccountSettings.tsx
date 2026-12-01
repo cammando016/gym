@@ -12,6 +12,7 @@ import { EditAccountForm, EditAccountPayload, User } from '@/types/user';
 import { validateNameField } from '@/utils/formValiditors';
 import Toast from 'react-native-toast-message';
 import { updateAccountSettings } from '@/utils/account';
+import DeleteAccount from '../delete/DeleteAccount';
 
 type BooleanFields = 'show_prtl_reps' | 'show_astd_reps' | 'show_rir' | 'show_rpe';
 //Match fields from user object to field names in db (camelCase vs kebab_case)
@@ -34,6 +35,9 @@ export default function AccountSettings(props : Props) {
     //Toggle showing/hiding setting sections
     const [showUserSettings, setShowUserSettings] = useState<boolean>(false);
     const [showWorkoutSettings, setShowWorkoutSettings] = useState<boolean>(false);
+
+    const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
+    const toggleDeleteModal = () => setShowDeleteModal(!showDeleteModal);
 
     //Store the value of the user's bodyweight as a kg value, regardless of selected weight unit
     //DB stores all values in KG and converts displayed value on frontend based on account setting
@@ -184,6 +188,10 @@ export default function AccountSettings(props : Props) {
     
     return (
         <View style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
+            <DeleteAccount
+                visible={showDeleteModal}
+                toggleVisible={toggleDeleteModal}
+            />
             <ScrollView style={{flexGrow: 1}}>
                 <View>
                     <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between', flexGrow: 1}}>
@@ -337,7 +345,7 @@ export default function AccountSettings(props : Props) {
                 >
                     <Text>Update Account</Text>
                 </Pressable>
-                <Pressable>
+                <Pressable onPress={toggleDeleteModal}>
                     <Text>Delete Account</Text>
                 </Pressable>
             </View>

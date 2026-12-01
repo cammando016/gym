@@ -33,7 +33,18 @@ export const updateAccountSettings = async (details : EditAccountPayload) => {
     }
 }
 
-//delete function to be added
+export const deleteAccount = async () => {
+    const token = await AsyncStorage.getItem('token');
+    const res = await fetch(`http://localhost:3000/api/users/delete`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}` 
+        }
+    });
+
+    return await res.json();
+}
 
 // <------- ACCOUNT AUTH FUNCTIONS --------->
 

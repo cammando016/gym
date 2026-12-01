@@ -157,6 +157,21 @@ router.patch('/edit', authenticateToken, async(req, res) => {
         console.error(error.message);
         return res.status(500).json({ error: 'Failed to update account' });
     }
+});
+
+router.post('/delete', authenticateToken, async (req, res) => {
+    const userId = req.user.id;
+
+    try {
+        await pool.query(
+            `DELETE FROM users WHERE id = $1`, [userId]
+        );
+
+        return res.status(200).json({message: 'Account Deleted'});
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({ error: 'Failed to delete account' })
+    }
 })
 
 export default router;
