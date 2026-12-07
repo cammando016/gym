@@ -1,15 +1,19 @@
-import { User } from "@/types/user";
+import { User, UserShowcase } from "@/types/user";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import PrShowcase from '../UserHomepages/PrShowcase';
 
 interface Props {
-    user: User
+    user: User,
+    showcase: UserShowcase,
 }
 
 export default function MyAccount (props : Props) {
+    const [editingShowcase, setEditingShowcase] = useState<boolean>(false);
+    const toggleEditingShowcase = () => setEditingShowcase(!editingShowcase);
     const router = useRouter();
     const user = props.user;
-    console.log(user);
     return (
         <View>
             <Text>My Account</Text>
@@ -38,8 +42,29 @@ export default function MyAccount (props : Props) {
             </View>
             {/* showcase of PRs, goals or badges */}
             <View>
-                <Text>Showcase</Text>
+                <View style={{display: 'flex', flexDirection: 'row'}}>
+                    <Text>Showcase</Text>
+                    { editingShowcase ? 
+                        <View style={{display: 'flex', flexDirection: 'row'}}>
+                            <Pressable onPress={toggleEditingShowcase}>
+                                <Text>Cancel</Text>
+                            </Pressable>
+                            <Pressable>
+                                <Text>Save</Text>
+                            </Pressable>
+                        </View>
+                        :
+                        <Pressable onPress={toggleEditingShowcase}>
+                            <Text>Edit</Text>
+                        </Pressable>
+                    }
+                </View>
                 <Text>PR shelf</Text>
+                <View style={{display: 'flex', flexDirection: 'row'}}>
+                {
+                    props.showcase.prList.map(p => <PrShowcase key={p.id} pr={p} editing={editingShowcase} />)
+                }
+                </View>
                 <Text>badge shelf</Text>
             </View>
         </View>

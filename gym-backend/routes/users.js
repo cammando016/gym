@@ -126,6 +126,32 @@ router.get('/me', authenticateToken, async(req, res) => {
     }
 })
 
+router.get('/me/showcase', authenticateToken, async (req, res) => {
+    const userId = req.user.id;
+
+    try {
+        const { rows } = await pool.query(
+            `SELECT
+                e.name AS "exerciseName",
+                pr.weight AS "weight",
+                pr.date_set AS "dateSet",
+                pr.id AS "id"
+            FROM users_prs pr
+            LEFT JOIN exercises e on pr.exercise_id = e.id
+            WHERE pr.display_in_showcase = TRUE
+            AND user_id = $1
+            `, [userId]
+        );
+
+        console.log(rows);
+
+        return res.status(200).json({prList: rows})
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({error: 'Error loading PRs'})
+    }
+})
+
 router.patch('/edit', authenticateToken, async(req, res) => {
     const userId = req.user.id;
 

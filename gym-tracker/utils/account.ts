@@ -1,4 +1,4 @@
-import { SignupPayload, LogonFormValues, EditAccountPayload, User, ResetPasswordPayload } from "@/types/user"
+import { SignupPayload, LogonFormValues, EditAccountPayload, User, ResetPasswordPayload, UserShowcase } from "@/types/user"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // <----- ACCOUNT STATE CHANGES ------->
@@ -137,6 +137,17 @@ export const fetchCurrentUser = async () : Promise<User> => {
         headers: {Authorization: `Bearer ${token}`},
     });
     if (!res.ok) throw new Error('Failed to load user');
+    return res.json();
+}
+
+export const fetchMyShowcase = async () : Promise<UserShowcase> => {
+    const token = await AsyncStorage.getItem('token');
+    const res = await fetch(`http://localhost:3000/api/users/me/showcase`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+    });
+    if (!res.ok) throw new Error('Failed to load showcase');
     return res.json();
 }
 

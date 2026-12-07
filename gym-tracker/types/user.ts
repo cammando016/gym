@@ -94,6 +94,17 @@ interface User {
     recoveryQuestion: string;
 }
 
+interface PrList {
+    exerciseName: string,
+    weight: number,
+    dateSet: Date,
+    id: string,
+}
+
+interface UserShowcase {
+    prList: PrList[],
+}
+
 // <------- TYPES FOR EDITING ACCOUNT FORMS ------->
 
 interface EditAccountField<T> {
@@ -127,6 +138,8 @@ export {
     SignupPayload, 
     LogonFormValues, 
     User, 
+    PrList,
+    UserShowcase,
     AuthContextType,
     WeightUnit,
     EditAccountField,
