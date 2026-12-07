@@ -83,6 +83,8 @@ interface ResetPasswordPayload {
 interface User {
     username: string;
     name: string;
+    streak: number;
+    bestStreak: number;
     bodyWeight: number;
     weightUnit: WeightUnit;
     showAstd: boolean;

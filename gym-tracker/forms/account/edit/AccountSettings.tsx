@@ -263,12 +263,12 @@ export default function AccountSettings(props : Props) {
                             </View>
                             <View style={[layoutStyles.rowFlex, {backgroundColor: 'red', justifyContent: 'space-around'}]}>
                                 <Pressable
-                                    onPress={() => router.push('/settings/change-password')}
+                                    onPress={() => router.push('/account/change-password')}
                                 >
                                     <Text>Change Password</Text>
                                 </Pressable>
                                 <Pressable
-                                    onPress={() => router.push('/settings/change-recovery')}
+                                    onPress={() => router.push('/account/change-recovery')}
                                 >
                                     <Text>Change Recovery ?</Text>
                                 </Pressable>

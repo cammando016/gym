@@ -9,7 +9,7 @@ export default function SettingsLayout() {
             <Stack.Screen
                 name="index"
                 options={{
-                title: 'Settings',
+                title: 'My Account',
                 headerRight: () => (
                     <Pressable onPress={logout}>
                     <Text>Logout</Text>

@@ -104,6 +104,8 @@ router.get('/me', authenticateToken, async(req, res) => {
             `SELECT 
                 username,
                 name,
+                workout_streak AS "streak",
+                best_streak AS "bestStreak",
                 weight::float8 AS "bodyWeight",
                 weight_unit AS "weightUnit",
                 show_prtl_reps AS "showPrtl",
