@@ -9,5 +9,5 @@ export default function Settings() {
     const { data: showcaseData, isLoading: showcaseLoading, error: showcaseError } = useMyShowcase();
     if (!user || !showcaseData) return <View><Text>You must be logged in to view this page</Text></View>
     if (showcaseLoading || showcaseError) return <View><Text>Loading User</Text></View>
-    return <MyAccount user={user} showcase={showcaseData} />
+    return <MyAccount user={user} showcase={showcaseData.prList} />
 }

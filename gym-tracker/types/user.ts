@@ -99,6 +99,8 @@ interface PrList {
     weight: number,
     dateSet: Date,
     id: string,
+    showcaseSlot: number,
+    showcaseType: 'pr' | 'badge',
 }
 
 interface UserShowcase {

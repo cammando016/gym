@@ -135,11 +135,14 @@ router.get('/me/showcase', authenticateToken, async (req, res) => {
                 e.name AS "exerciseName",
                 pr.weight AS "weight",
                 pr.date_set AS "dateSet",
-                pr.id AS "id"
+                pr.id AS "id",
+                pr.showcase_slot AS "showcaseSlot",
+                'pr'::text AS "showcaseType"
             FROM users_prs pr
             LEFT JOIN exercises e on pr.exercise_id = e.id
-            WHERE pr.display_in_showcase = TRUE
-            AND user_id = $1
+            WHERE pr.user_id = $1
+            AND pr.showcase_slot IS NOT NULL
+            ORDER BY pr.showcase_slot
             `, [userId]
         );
 
