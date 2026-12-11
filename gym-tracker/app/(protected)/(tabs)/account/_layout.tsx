@@ -25,6 +25,13 @@ export default function SettingsLayout() {
                 name="change-password"
                 options={{ title: 'Change Password' }}
             />
+            <Stack.Screen
+                name='select-pr'
+                options={{
+                    title: 'Select Showcase PR',
+                    presentation: 'modal',
+                }}
+            />
             </Stack>
         );
 }

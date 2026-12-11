@@ -94,17 +94,20 @@ interface User {
     recoveryQuestion: string;
 }
 
-interface PrList {
+interface SelectablePr {
     exerciseName: string,
-    weight: number,
-    dateSet: Date,
     id: string,
+    dateSet: string,
+    weight: number,
+}
+
+export interface ShowcasePr extends SelectablePr {
     showcaseSlot: number,
-    showcaseType: 'pr' | 'badge',
+    showcaseType: 'pr' | 'badge'
 }
 
 interface UserShowcase {
-    prList: PrList[],
+    prList: ShowcasePr[],
 }
 
 // <------- TYPES FOR EDITING ACCOUNT FORMS ------->
@@ -139,8 +142,7 @@ export {
     FormValues, 
     SignupPayload, 
     LogonFormValues, 
-    User, 
-    PrList,
+    User,
     UserShowcase,
     AuthContextType,
     WeightUnit,

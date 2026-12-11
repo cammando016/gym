@@ -1,15 +1,17 @@
-import { PrList } from "@/types/user";
+import { ShowcasePr } from "@/types/user";
+import { useRouter } from "expo-router";
 import { View, Text, Pressable } from "react-native";
 
 interface Props {
-    pr: PrList | undefined,
+    pr: ShowcasePr | undefined,
     editing: boolean,
     clearShowcaseItem: (id : string) => void,
+    prSlot: number,
 }
 
-
 export default function PrShowcase (props : Props) {
-    const { pr, editing } = props;
+    const { pr, editing, prSlot } = props;
+    const router = useRouter();
     return (
         <View>
             <View style={{display: 'flex', flexDirection: 'row'}}>
@@ -24,7 +26,11 @@ export default function PrShowcase (props : Props) {
                 </View>
                 :
                 <View>
-                    <Pressable>
+                    <Pressable
+                        onPress={() => {
+                            router.push({ pathname: '/(protected)/(tabs)/account/select-pr', params: { prSlot }})
+                        }}
+                    >
                         <Text>+</Text>
                     </Pressable>
                 </View>

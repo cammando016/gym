@@ -1,4 +1,4 @@
-import { PrList, User } from "@/types/user";
+import { ShowcasePr, User, UserShowcase } from "@/types/user";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -6,7 +6,7 @@ import PrShowcase from '../UserHomepages/PrShowcase';
 
 interface Props {
     user: User,
-    showcase: PrList[],
+    showcase: UserShowcase,
 }
 
 const PR_SHELF : number[] = [0, 1, 2];
@@ -14,7 +14,7 @@ const PR_SHELF : number[] = [0, 1, 2];
 export default function MyAccount (props : Props) {
     const [editingShowcase, setEditingShowcase] = useState<boolean>(false);
     const toggleEditingShowcase = () => setEditingShowcase(!editingShowcase);
-    const [myShowcase, setMyShowcase] = useState<(PrList | undefined)[]>(props.showcase);
+    const [myShowcase, setMyShowcase] = useState<(ShowcasePr | undefined)[]>(props.showcase.prList);
 
     console.log(myShowcase);
 
@@ -78,7 +78,7 @@ export default function MyAccount (props : Props) {
                 <View style={{display: 'flex', flexDirection: 'row'}}>
                 {
                     // myShowcase.filter(s => s.showcaseType === 'pr').map(s => <PrShowcase key={s.id} pr={s} editing={editingShowcase} clearShowcaseItem={clearShowcaseItem} />)
-                    PR_SHELF.map(i => <PrShowcase key={i} pr={myShowcase[i]} editing={editingShowcase} clearShowcaseItem={clearShowcaseItem} />)
+                    PR_SHELF.map(i => <PrShowcase key={i} pr={myShowcase[i]} editing={editingShowcase} clearShowcaseItem={clearShowcaseItem} prSlot={i} />)
                 }
                 </View>
                 <Text>badge shelf</Text>

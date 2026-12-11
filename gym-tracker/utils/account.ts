@@ -1,3 +1,4 @@
+import { PaginatedPrs } from "@/hooks/account/useAccountData";
 import { SignupPayload, LogonFormValues, EditAccountPayload, User, ResetPasswordPayload, UserShowcase } from "@/types/user"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -151,8 +152,34 @@ export const fetchMyShowcase = async () : Promise<UserShowcase> => {
     return res.json();
 }
 
+export const fetchPrList = async (page: number, pageSize: number) : Promise<PaginatedPrs> => {
+    const token = await AsyncStorage.getItem('token');
+    const res = await fetch(`http://localhost:3000/api/users/me/prs?page=${page}&pageSize=${pageSize}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+    if (!res.ok) throw new Error('Failed to fetch PRs');
+    return await res.json();
+}
+
 export const getSplits = async (username : string) => {
     if (!username) throw new Error('Username not found');
     const res = await fetch(`http://localhost:3000/api/users/${encodeURIComponent(username)}/splits`);
     return res.json();
+}
+
+// <----- UPDATE ACCOUNT DATA ----->
+export const replaceShowcaseItem = async (showcaseType: string, payload: any) => {
+    const token = await AsyncStorage.getItem('token');
+    const res = await fetch(`http://localhost:3000/api/users/me/update-showcase/${showcaseType}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        method: 'PATCH',
+        body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Failed to update showcase');
+    return await res.json();
 }

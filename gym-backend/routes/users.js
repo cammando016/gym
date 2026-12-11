@@ -126,35 +126,6 @@ router.get('/me', authenticateToken, async(req, res) => {
     }
 })
 
-router.get('/me/showcase', authenticateToken, async (req, res) => {
-    const userId = req.user.id;
-
-    try {
-        const { rows } = await pool.query(
-            `SELECT
-                e.name AS "exerciseName",
-                pr.weight AS "weight",
-                pr.date_set AS "dateSet",
-                pr.id AS "id",
-                pr.showcase_slot AS "showcaseSlot",
-                'pr'::text AS "showcaseType"
-            FROM users_prs pr
-            LEFT JOIN exercises e on pr.exercise_id = e.id
-            WHERE pr.user_id = $1
-            AND pr.showcase_slot IS NOT NULL
-            ORDER BY pr.showcase_slot
-            `, [userId]
-        );
-
-        console.log(rows);
-
-        return res.status(200).json({prList: rows})
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({error: 'Error loading PRs'})
-    }
-})
-
 router.patch('/edit', authenticateToken, async(req, res) => {
     const userId = req.user.id;
 
@@ -202,6 +173,110 @@ router.post('/delete', authenticateToken, async (req, res) => {
     } catch (error) {
         console.error(error.message);
         return res.status(500).json({ error: 'Failed to delete account' })
+    }
+})
+
+// <------ PROFILE DATA -------->
+
+router.get('/me/showcase', authenticateToken, async (req, res) => {
+    const userId = req.user.id;
+
+    try {
+        const { rows } = await pool.query(
+            `SELECT
+                e.name AS "exerciseName",
+                pr.weight AS "weight",
+                pr.date_set AS "dateSet",
+                pr.id AS "id",
+                pr.showcase_slot AS "showcaseSlot",
+                'pr'::text AS "showcaseType"
+            FROM users_prs pr
+            LEFT JOIN exercises e on pr.exercise_id = e.id
+            WHERE pr.user_id = $1
+            AND pr.showcase_slot IS NOT NULL
+            ORDER BY pr.showcase_slot
+            `, [userId]
+        );
+
+        console.log(rows);
+
+        return res.status(200).json({prList: rows})
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({error: 'Error loading PRs'})
+    }
+});
+
+router.get(`/me/prs`, authenticateToken, async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const pageSize = Math.min(50, Math.max(1, parseInt(req.query.pageSize) || 1));
+    const offset = (page - 1) * pageSize;
+    const userId = req.user.id;
+
+    try {
+        const totalPrs = await pool.query(
+            `SELECT COUNT(*) FROM users_prs WHERE user_id =$1 AND showcase_slot IS NULL`, [userId]
+        );
+        if (totalPrs.rows.length === 0 || totalPrs.rows.count === '0') return res.status(200).json({message: 'No PRs recorded'});
+
+        console.log('running search');
+        const { rows } = await pool.query(
+            `SELECT e.name AS "exerciseName",
+            pr.weight AS "weight",
+            pr.date_set AS "dateSet",
+            pr.id AS "id"
+            FROM users_prs pr
+            LEFT JOIN exercises e on pr.exercise_id = e.id
+            WHERE pr.user_id = $1
+            AND pr.showcase_slot IS NULL
+            ORDER BY date_set DESC, id DESC
+            LIMIT $2 OFFSET $3
+            `, [userId, pageSize, offset]
+        );
+
+        if (rows.length === 0) return res.status(200).json({message: 'All recorded PRs already in showcase'});
+        const total = parseInt(totalPrs.rows[0].count, 10);
+
+        return res.status(200).json({ 
+            total: total,
+            totalPages: Math.ceil(total/pageSize), 
+            prList: rows 
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Error loading PRs' });
+    }
+});
+
+router.patch('/me/update-showcase/pr', authenticateToken, async (req, res) => {
+    const userId = req.user.id;
+    const { slot, id } = req.body;
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        await client.query(
+            `UPDATE users_prs 
+            SET showcase_slot = NULL
+            WHERE user_id = $1
+            AND showcase_slot = $2
+            `, [userId, slot]
+        );
+        await client.query(
+            `UPDATE users_prs
+            SET showcase_slot = $1
+            WHERE user_id = $2
+            AND id = $3
+            `, [slot, userId, id]
+        );
+        await client.query('COMMIT');
+        // return res.status(200).json({message: 'Showcase updated'});
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
     }
 })
 
