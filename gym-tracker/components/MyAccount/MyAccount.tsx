@@ -1,8 +1,11 @@
-import { ShowcasePr, User, UserShowcase } from "@/types/user";
+import { User, UserShowcase } from "@/types/user";
+import { removeShowcaseEntry } from "@/utils/account";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import PrShowcase from '../UserHomepages/PrShowcase';
+import Toast from 'react-native-toast-message';
+import { QueryClient } from "@tanstack/react-query";
 
 interface Props {
     user: User,
@@ -10,25 +13,26 @@ interface Props {
 }
 
 const PR_SHELF : number[] = [0, 1, 2];
+const removeShowcaseItem = async (showcaseType: string, slot: number, queryClient: QueryClient) => {
+    try {
+        await removeShowcaseEntry(showcaseType, slot);
+        await queryClient.invalidateQueries({queryKey: ['prs']});
+        await queryClient.invalidateQueries({queryKey: ['showcase']})
+    } catch (error) {
+        Toast.show({
+            type: 'error',
+            text1: 'There was an error',
+            text2: 'Please try again',
+            topOffset: 80
+        });
+    }
+}
 
 export default function MyAccount (props : Props) {
     const [editingShowcase, setEditingShowcase] = useState<boolean>(false);
     const toggleEditingShowcase = () => setEditingShowcase(!editingShowcase);
-    const [myShowcase, setMyShowcase] = useState<(ShowcasePr | undefined)[]>(props.showcase.prList);
-
-    console.log(myShowcase);
-
-    const clearShowcaseItem = (id : string) => {
-        const newData = myShowcase.map(s => {
-            if (!s) return;
-            if (s.id !== id) return s;
-            return undefined;
-        });
-        setMyShowcase(newData)
-    }
-
     const router = useRouter();
-    const user = props.user;
+    const { user, showcase } = props;
     return (
         <View>
             <Text>My Account</Text>
@@ -60,14 +64,9 @@ export default function MyAccount (props : Props) {
                 <View style={{display: 'flex', flexDirection: 'row'}}>
                     <Text>Showcase</Text>
                     { editingShowcase ? 
-                        <View style={{display: 'flex', flexDirection: 'row'}}>
-                            <Pressable onPress={toggleEditingShowcase}>
-                                <Text>Cancel</Text>
-                            </Pressable>
-                            <Pressable>
-                                <Text>Save</Text>
-                            </Pressable>
-                        </View>
+                        <Pressable onPress={toggleEditingShowcase}>
+                            <Text>Cancel</Text>
+                        </Pressable>
                         :
                         <Pressable onPress={toggleEditingShowcase}>
                             <Text>Edit</Text>
@@ -77,8 +76,7 @@ export default function MyAccount (props : Props) {
                 <Text>PR shelf</Text>
                 <View style={{display: 'flex', flexDirection: 'row'}}>
                 {
-                    // myShowcase.filter(s => s.showcaseType === 'pr').map(s => <PrShowcase key={s.id} pr={s} editing={editingShowcase} clearShowcaseItem={clearShowcaseItem} />)
-                    PR_SHELF.map(i => <PrShowcase key={i} pr={myShowcase[i]} editing={editingShowcase} clearShowcaseItem={clearShowcaseItem} prSlot={i} />)
+                    PR_SHELF.map(i => <PrShowcase key={i} pr={showcase.prList[i]} editing={editingShowcase} clearShowcaseItem={removeShowcaseItem} prSlot={i} />)
                 }
                 </View>
                 <Text>badge shelf</Text>

@@ -183,3 +183,17 @@ export const replaceShowcaseItem = async (showcaseType: string, payload: any) =>
     if (!res.ok) throw new Error('Failed to update showcase');
     return await res.json();
 }
+
+export const removeShowcaseEntry = async (showcaseType: string, slot: number) => {
+    const token = await AsyncStorage.getItem('token');
+    const res = await fetch(`http://localhost:3000/api/users/me/clear-showcase-entry/${showcaseType}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        method: 'PATCH',
+        body: JSON.stringify({slot: slot})
+    });
+    if (!res.ok) throw new Error('Failed to clear showcase entry');
+    return await res.json();
+}

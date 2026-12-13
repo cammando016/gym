@@ -278,6 +278,26 @@ router.patch('/me/update-showcase/pr', authenticateToken, async (req, res) => {
     } finally {
         client.release();
     }
-})
+});
+
+router.patch(`/me/clear-showcase-entry/pr`, authenticateToken, async (req, res) => {
+    const userId = req.user.id;
+    console.log(req.body);
+    const { slot } = req.body;
+    
+    try {
+        await pool.query(
+            `UPDATE users_prs
+            SET showcase_slot = NULL
+            WHERE user_id = $1
+            AND showcase_slot = $2
+            `, [userId, slot]
+        );
+        return res.status(200).json({ message: 'Removed showcase entry.'});
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Failed to remove showcase entry.' })
+    }
+});
 
 export default router;
