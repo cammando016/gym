@@ -6,6 +6,7 @@ import { replaceShowcaseItem } from "@/utils/account";
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
+import PageNavigators from "@/components/PageNavigators";
 
 const handleReplaceItem = async (showcaseType: string, id: string, slot: number) => {
     const newShowcase = {
@@ -43,6 +44,8 @@ export default function SelectPr() {
     const [newId, setNewId] = useState<string | undefined>(undefined);
     const { data, isPending, isError, isPlaceholderData } = usePrList(page);
 
+    const handleClickPage = (n : number) => setPage(n);
+
     if (isPending) return <View><Text>Loading...</Text></View>
     if (isError) return <View><Text>Unable to load PRs.</Text></View>
     if (data.prList.length === 0 && page === 1) return <View><Text>No PRs Found.</Text></View>
@@ -69,12 +72,14 @@ export default function SelectPr() {
                 disabled={newId === undefined}
                 onPress={() => {
                     handleReplaceItem('pr', newId!!, slot);
-                    queryClient.invalidateQueries({ queryKey: ['showcase', user?.username] })
+                    queryClient.invalidateQueries({ queryKey: ['showcase', user?.username] });
+                    queryClient.invalidateQueries({ queryKey: ['prs', user?.username]})
                     router.back();
                 }}
             >
                 <Text>{`Update Showcase PR ${slot + 1}`}</Text>
             </Pressable>
+            <PageNavigators totalPages={data.totalPages} currentPage={page} handleClick={handleClickPage} />
         </View>
     )
 }

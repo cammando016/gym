@@ -219,7 +219,6 @@ router.get(`/me/prs`, authenticateToken, async (req, res) => {
         );
         if (totalPrs.rows.length === 0 || totalPrs.rows.count === '0') return res.status(200).json({message: 'No PRs recorded'});
 
-        console.log('running search');
         const { rows } = await pool.query(
             `SELECT e.name AS "exerciseName",
             pr.weight AS "weight",
@@ -253,28 +252,29 @@ router.patch('/me/update-showcase/pr', authenticateToken, async (req, res) => {
     const userId = req.user.id;
     const { slot, id } = req.body;
 
+    if (![0, 1, 2].includes(slot)) return res.status(400).json({ error: 'Showcase slot must be 0, 1 or 2'});
+
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        await client.query(
-            `UPDATE users_prs 
-            SET showcase_slot = NULL
-            WHERE user_id = $1
-            AND showcase_slot = $2
-            `, [userId, slot]
-        );
-        await client.query(
+        const { rowCount} = await client.query(
             `UPDATE users_prs
             SET showcase_slot = $1
             WHERE user_id = $2
             AND id = $3
             `, [slot, userId, id]
         );
+
+        if (rowCount === 0) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ error: 'PR not found' })
+        }
         await client.query('COMMIT');
-        // return res.status(200).json({message: 'Showcase updated'});
+        return res.status(200).json({message: 'Showcase updated'});
     } catch (error) {
         await client.query('ROLLBACK');
-        throw error;
+        console.error(error);
+        return res.status(500).json({ error: 'Failed to update showcase' });
     } finally {
         client.release();
     }
@@ -282,15 +282,17 @@ router.patch('/me/update-showcase/pr', authenticateToken, async (req, res) => {
 
 router.patch(`/me/clear-showcase-entry/pr`, authenticateToken, async (req, res) => {
     const userId = req.user.id;
-    console.log(req.body);
     const { slot } = req.body;
     
     try {
         await pool.query(
             `UPDATE users_prs
-            SET showcase_slot = NULL
+            SET showcase_slot = CASE
+                WHEN showcase_slot = $2 THEN NULL
+                ELSE showcase_slot - 1
+            END
             WHERE user_id = $1
-            AND showcase_slot = $2
+            AND showcase_slot >= $2
             `, [userId, slot]
         );
         return res.status(200).json({ message: 'Removed showcase entry.'});
