@@ -2,6 +2,16 @@ import { PaginatedPrs } from "@/hooks/account/useAccountData";
 import { SignupPayload, LogonFormValues, EditAccountPayload, User, ResetPasswordPayload, UserShowcase } from "@/types/user"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+export class ApiError extends Error {
+    status?: number;
+    constructor(message: string, status?: number) {
+        super(message);
+        Object.setPrototypeOf(this, ApiError.prototype);
+        this.name = 'ApiError';
+        this.status = status;
+    }
+}
+
 // <----- ACCOUNT STATE CHANGES ------->
 
 export const signup = async (details: SignupPayload) => {
@@ -182,6 +192,33 @@ export const replaceShowcaseItem = async (showcaseType: string, payload: any) =>
     });
     if (!res.ok) throw new Error('Failed to update showcase');
     return await res.json();
+}
+
+export const reorderShowcaseItems = async (showcaseType: string, ids: string[]): Promise<void> => {
+    const token = await AsyncStorage.getItem('token');
+    let res: Response;
+    try {
+        res = await fetch(`http://localhost:3000/api/users/me/update-showcase/reorder/${showcaseType}`,{
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            method: 'PATCH',
+            body: JSON.stringify({ ids })
+        });
+    } catch {
+        throw new ApiError('Network error. Check your connection.');
+    }
+
+    if (!res.ok) {
+        let message = 'There was an error';
+        try {
+            const body = await res.json();
+            if (typeof body?.error === 'string') message = body.error;
+        } catch { }
+
+        throw new ApiError(message, res.status);
+    }
 }
 
 export const removeShowcaseEntry = async (showcaseType: string, slot: number) => {

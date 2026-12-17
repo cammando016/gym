@@ -1,11 +1,13 @@
-import { User, UserShowcase } from "@/types/user";
+import { ShowcasePr, User, UserShowcase } from "@/types/user";
 import { removeShowcaseEntry } from "@/utils/account";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import PrShowcase from '../UserHomepages/PrShowcase';
 import Toast from 'react-native-toast-message';
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
+import { useReorderShowcasePrs } from "@/hooks/account/useAccountData";
 
 interface Props {
     user: User,
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const PR_SHELF : number[] = [0, 1, 2];
+const MAX_PR_SLOTS : number = 3;
 const removeShowcaseItem = async (showcaseType: string, slot: number, queryClient: QueryClient) => {
     try {
         await removeShowcaseEntry(showcaseType, slot);
@@ -33,6 +36,48 @@ export default function MyAccount (props : Props) {
     const toggleEditingShowcase = () => setEditingShowcase(!editingShowcase);
     const router = useRouter();
     const { user, showcase } = props;
+
+    const reorderPrs = useReorderShowcasePrs(user.username);
+
+    const filledPrs = showcase.prList.filter((pr) : pr is ShowcasePr => !!pr);
+
+    //reordable list
+    const canDrag = editingShowcase && !reorderPrs.isPending;
+
+    const handleDragEnd = async({ data } : { data: ShowcasePr[] }) => {
+        const unchanged = data.every((pr, i) => pr.id === filledPrs[i]?.id);
+        if (unchanged) return;
+        reorderPrs.mutate(data.map(pr => pr.id));
+    }
+
+    const renderPr = ({ item, getIndex, drag, isActive } : RenderItemParams<ShowcasePr>) => {
+        const index = getIndex() ?? 0;
+        return (
+            <ScaleDecorator>
+                <Pressable
+                    onLongPress={canDrag ? drag : undefined}
+                    disabled={isActive}
+                >
+                    <PrShowcase 
+                        pr={item}
+                        editing={editingShowcase}
+                        clearShowcaseItem={removeShowcaseItem}
+                        prSlot={index}
+                    />
+                </Pressable>
+            </ScaleDecorator>
+        )
+    }
+
+    const addSlot = filledPrs.length < MAX_PR_SLOTS ? (
+        <PrShowcase 
+            pr={undefined}
+            editing={editingShowcase}
+            clearShowcaseItem={removeShowcaseEntry}
+            prSlot={filledPrs.length}
+        />
+    ) : null;
+
     return (
         <View>
             <Text>My Account</Text>
@@ -74,11 +119,14 @@ export default function MyAccount (props : Props) {
                     }
                 </View>
                 <Text>PR shelf</Text>
-                <View style={{display: 'flex', flexDirection: 'row'}}>
-                {
-                    PR_SHELF.map(i => <PrShowcase key={i} pr={showcase.prList[i]} editing={editingShowcase} clearShowcaseItem={removeShowcaseItem} prSlot={i} />)
-                }
-                </View>
+                <DraggableFlatList 
+                    horizontal
+                    data={filledPrs}
+                    keyExtractor={(pr) => pr.id}
+                    renderItem={renderPr}
+                    onDragEnd={handleDragEnd}
+                    ListFooterComponent={addSlot}
+                />
                 <Text>badge shelf</Text>
             </View>
         </View>

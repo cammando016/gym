@@ -252,16 +252,31 @@ router.patch('/me/update-showcase/pr', authenticateToken, async (req, res) => {
     const userId = req.user.id;
     const { slot, id } = req.body;
 
-    if (![0, 1, 2].includes(slot)) return res.status(400).json({ error: 'Showcase slot must be 0, 1 or 2'});
+    if (!Number.isInteger(slot) || slot < 0 || slot > 2) return res.status(400).json({ error: 'Showcase slot must be 0, 1 or 2'});
+    if (!id) return res.status(400).json({ error: 'PR id is required'});
 
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
+        const { rows: [{ count }]} = await client.query(
+            `SELECT count(*)::int AS count
+            FROM users_prs
+            WHERE user_id = $1
+            AND showcase_slot IS NOT NULL`,
+            [userId]
+        );
+
+        if (slot !== count) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({ error: `PR showcase slot ${slot} is no longer available`})
+        }
+
         const { rowCount} = await client.query(
             `UPDATE users_prs
             SET showcase_slot = $1
             WHERE user_id = $2
             AND id = $3
+            AND showcase_slot IS NULL
             `, [slot, userId, id]
         );
 
@@ -273,6 +288,7 @@ router.patch('/me/update-showcase/pr', authenticateToken, async (req, res) => {
         return res.status(200).json({message: 'Showcase updated'});
     } catch (error) {
         await client.query('ROLLBACK');
+        if (error.code === '23505') return res.status(409).json({ error: 'That slot is no longer available' });
         console.error(error);
         return res.status(500).json({ error: 'Failed to update showcase' });
     } finally {
@@ -301,5 +317,80 @@ router.patch(`/me/clear-showcase-entry/pr`, authenticateToken, async (req, res) 
         return res.status(500).json({ error: 'Failed to remove showcase entry.' })
     }
 });
+
+router.patch(`/me/update-showcase/reorder/:showcaseType`, authenticateToken, async (req, res) => {
+    const userId = req.user.id;
+    const { showcaseType } = req.params;
+    const { ids } = req.body;
+
+    //Will have badges showcase type added in future update
+    if (showcaseType !== 'pr') {
+        return res.status(400).json({ error: 'Unsupported showcase type' });
+    }
+
+    if (
+        !Array.isArray(ids) ||
+        ids.length > 3 ||
+        ids.some(id => typeof id !== 'string' && typeof id !== 'number') ||
+        new Set(ids.map(String)).size !== ids.length
+    ) return res.status(400).json({ error: 'PRs must be a list of up to 3 unique entries.'})
+
+    const idStrings = ids.map(String);
+
+    const client = await pool.connect();
+    try {
+        console.log('reordering');
+        await client.query('BEGIN');
+
+        //REMINDER: this line prevents other queries concurrently updating matching user or FK on matching user such as their PRs
+        await client.query(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, [userId]);
+
+        //Check all submitted PRs from frontend are found in db for the user
+        const { rows: [{ count }] } = await client.query(
+            `SELECT count(*)::int AS count
+            FROM users_prs
+            WHERE user_id = $1 AND id::text = ANY($2::text[])`,
+            [userId, idStrings]
+        );
+        if (count !== idStrings.length) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ error: 'Submitted PRs not all found.'})
+        }
+
+        //Ensure there are no PRs in DB which aren't included in the submitted list from frontend
+        const { rows: [{ missing }] } = await client.query(
+            `SELECT count(*)::int AS missing
+            FROM users_prs
+            WHERE user_id = $1
+            AND showcase_slot IS NOT NULL
+            AND NOT (id::text = ANY($2::text[]))`,
+            [userId, idStrings]
+        );
+        if (missing > 0) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({ error: 'Showcase has changed, please refresh.'});
+        }
+
+        await client.query(
+            `UPDATE users_prs p
+            SET showcase_slot = (v.ord - 1)::smallint
+            FROM unnest($2::text[]) WITH ORDINALITY AS v(id, ord)
+            WHERE p.id::text = v.id
+            AND p.user_id = $1`,
+            [userId, idStrings]
+        );
+
+        await client.query('COMMIT');
+
+        console.log('reordered');
+        return res.status(200).json({ message: 'Showcase Updated'});
+    } catch (error) {
+        await client.query('ROLLBACK');
+        console.error(error)
+        return res.status(500).json({ error: 'Failed to update showcase order' })
+    } finally {
+        client.release();
+    }
+})
 
 export default router;
