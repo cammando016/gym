@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import PrShowcase from '../UserHomepages/PrShowcase';
 import Toast from 'react-native-toast-message';
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import { useReorderShowcasePrs } from "@/hooks/account/useAccountData";
 

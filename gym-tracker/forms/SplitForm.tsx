@@ -5,7 +5,7 @@ import { Checkbox } from 'expo-checkbox';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { useRouter } from 'expo-router';
 import { createSplit, editSplit } from '@/utils/workouts';
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, useRequiredUser } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import * as Crypto from 'expo-crypto';
@@ -25,7 +25,7 @@ export default function SplitForm( props: Props ) {
     const { data: workouts } = useWorkoutTemplates();
     const router = useRouter();
 
-    const { user } = useAuth();
+    const user = useRequiredUser();
     const queryClient = useQueryClient();
      
     const [form, setForm] = useState<SplitDay[]>( props.existingSplit ? 

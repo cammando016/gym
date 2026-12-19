@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { useSplits, useDayOfSplit } from '@/hooks/useSplit';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { formatDateDifferenceHMS } from '@/utils/dates';
@@ -27,7 +27,7 @@ interface ActiveWorkout {
 
 export default function App() {
   const today = new Date();
-  const { user } = useAuth();
+  const user = useRequiredUser();
   const { data: splitDay, isLoading: splitDayLoading } = useDayOfSplit();
   const { data: splitsData, isLoading: splitsDataLoading } = useSplits();
   const { mutate: startWorkout, isPending } = useStartWorkout();

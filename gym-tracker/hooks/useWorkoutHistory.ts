@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { fetchLastThreeWorkouts, fetchLastTrained } from '@/utils/workouts';
 import { LoggedWorkout, LoggedWorkoutBasicDetails } from '@/types/workouts';
 
 export function useWorkoutHistory(workoutTemplateId?: string) {
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     return useQuery({
         queryKey: ['lastTrained', user?.username, workoutTemplateId],
@@ -17,7 +17,7 @@ export function useWorkoutHistory(workoutTemplateId?: string) {
 }
 
 export function useLastThreeWorkouts() {
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     return useQuery({
         queryKey: ['lastThreeWorkouts', user?.username],

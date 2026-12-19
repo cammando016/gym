@@ -3,7 +3,7 @@ import { useState, useReducer } from 'react';
 import { Button, Text, TextInput, View, StyleSheet, Pressable } from 'react-native';
 import { RadioButton } from 'react-native-paper';
 import NewExercise from './NewExercise';
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { validateRequiredAlphanumericSymbolsField, validateRequiredAlphabeticalSpacesField, validateOptionalIntegerField, validateUpperRepsTarget } from '../utils/formValiditors';
 import { createWorkout } from '@/utils/workouts';
 import { RenderItemParams, ScaleDecorator, NestableDraggableFlatList, NestableScrollContainer } from 'react-native-draggable-flatlist';
@@ -13,7 +13,7 @@ import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import * as Crypto from 'expo-crypto';
 
 export default function WorkoutForm () {
-    const { user } = useAuth();
+    const user = useRequiredUser();
     const queryClient = useQueryClient();
 
     //Check for templateId provided in url to fill existing workout data if editing

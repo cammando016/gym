@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { getSplits } from '@/utils/account';
 import { getDayOfSplit } from '@/utils/split';
 import { Split } from '@/types/workouts';
@@ -10,7 +10,7 @@ interface SplitsQueryResult {
 }
 
 export function useSplits() {
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     return useQuery<Split[], Error, SplitsQueryResult>({
         queryKey: ['splits', user?.username],
@@ -33,7 +33,7 @@ export function useDayOfSplit() {
     //Check which day of split user is up to
     //Check if date of last training is oen day ago
     //Check if rest day
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     return useQuery<number>({
         queryKey: ['splitDay', user?.username],

@@ -1,10 +1,10 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { startWorkout } from '@/utils/workouts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
 export function useStartWorkout() {
-    const { user } = useAuth();
+    const user = useRequiredUser();
     const router = useRouter();
     const queryClient = useQueryClient();
     return useMutation({

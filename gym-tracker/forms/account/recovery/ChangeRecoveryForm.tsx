@@ -1,4 +1,4 @@
-import { useAuth } from "@/contexts/AuthContext";
+import { useRequiredUser } from "@/contexts/AuthContext";
 import { recoveryQuestions } from "@/data/recoveryQuestions";
 import { changeRecovery } from "@/utils/account";
 import { useRouter } from "expo-router";
@@ -8,7 +8,7 @@ import { TextInput } from "react-native-paper";
 import Toast from "react-native-toast-message";
 
 export default function ChangeRecoveryForm () {
-    const { user } = useAuth();
+    const user = useRequiredUser();
     const router = useRouter();
     const recoveryQuestionList: string[] = recoveryQuestions;
     const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);

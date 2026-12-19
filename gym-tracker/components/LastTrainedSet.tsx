@@ -1,4 +1,4 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useRequiredUser } from '@/contexts/AuthContext';
 import workoutStyles from '@/styles/workouts';
 import { LoggedWorkoutSet } from '@/types/workouts';
 import { View, Text, Image } from 'react-native';
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export default function LastTrainedSet(props: Props) {
-    const { user } = useAuth();
+    const user = useRequiredUser();
     return (
         <View style={[layoutStyles.rowFlex]}>
             {

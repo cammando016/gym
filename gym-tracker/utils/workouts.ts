@@ -1,4 +1,3 @@
-import { useAuth } from "@/contexts/AuthContext";
 import { EditSplitPayload, FormPayload, LoggedWorkoutFullDetails, LogWorkoutForm, LogWorkoutPayload, SplitFormPayload, WorkoutSession } from "@/types/workouts";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";

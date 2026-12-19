@@ -1,4 +1,4 @@
-import { useAuth } from "@/contexts/AuthContext";
+import { useRequiredUser } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 import { View, Text, Pressable } from "react-native";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { checkPwdRegex } from "@/utils/formValiditors";
 type FormState = Record<string, {value: string, error?: string}>
 
 export default function ChangePasswordForm () {
-    const { user } = useAuth();
+    const user = useRequiredUser();
     const router = useRouter();
     const [formValues, setFormValues] = useState<FormState>({
         oldPassword: {

@@ -5,7 +5,7 @@ import { Pressable, View, Text, FlatList } from "react-native";
 import { replaceShowcaseItem } from "@/utils/account";
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@/contexts/AuthContext";
+import { useRequiredUser } from "@/contexts/AuthContext";
 import PageNavigators from "@/components/PageNavigators";
 
 const handleReplaceItem = async (showcaseType: string, id: string, slot: number) => {
@@ -38,7 +38,7 @@ export default function SelectPr() {
     const slot = Number(prSlot);
 
     const queryClient = useQueryClient();
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     const [page, setPage] = useState<number>(1);
     const [newId, setNewId] = useState<string | undefined>(undefined);

@@ -9,7 +9,7 @@ import layoutStyles from '@/styles/layoutStyles';
 import { validateOptionalAlphanumericSymbolsField, validateOptionalNumericField, validateRequiredNumericField } from '@/utils/formValiditors';
 import workoutStyles from '@/styles/workouts';
 import { completeWorkout } from '@/utils/workouts';
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { RenderItemParams, ShadowDecorator, NestableScrollContainer, NestableDraggableFlatList } from 'react-native-draggable-flatlist';
@@ -34,7 +34,7 @@ const LogWorkout = forwardRef<LogWorkoutRef, Props>((props, ref) => {
     const isActive = props.session.status === 'active'; //Only 'active' status workouts are editable
 
     //Passed in to the completeWorkout function in handleSubmit to invalidate lastTrained data on home page, once new workout is logged
-    const { user } = useAuth()
+    const user = useRequiredUser();
     const queryClient = useQueryClient();
 
     //Determine elapsed duration of workout, excluding any time paused based on dateResumed

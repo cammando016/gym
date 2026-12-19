@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchWorkouts } from '@/utils/workouts';
-import { useAuth } from '@/contexts/AuthContext';
+import { useRequiredUser } from '@/contexts/AuthContext';
 import { WorkoutTemplateType } from '@/types/workouts';
 
 export function useWorkoutTemplates() {
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     return useQuery<WorkoutTemplateType[]>({
         queryKey: ['workouts', user?.username],

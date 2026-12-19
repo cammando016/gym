@@ -1,5 +1,5 @@
 import { useQuery, keepPreviousData, useQueryClient, useMutation } from "@tanstack/react-query";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, useRequiredUser } from "@/contexts/AuthContext";
 import { fetchMyShowcase, fetchPrList, reorderShowcaseItems } from "@/utils/account";
 import { ShowcasePr, UserShowcase } from "@/types/user";
 import Toast from 'react-native-toast-message';
@@ -11,7 +11,7 @@ export interface PaginatedPrs {
 }
 
 export function useMyShowcase() {
-    const { user } = useAuth();
+    const user = useRequiredUser();
 
     return useQuery({
         queryKey: ['showcase', user?.username],
@@ -24,7 +24,7 @@ export const showcaseKey = (username: string) => ['showcase', username] as const
 
 const PAGE_SIZE = 10;
 export function usePrList(page: number, pageSize: number = PAGE_SIZE) {
-    const { user } = useAuth();
+    const user = useRequiredUser();
     return useQuery({
         queryKey: ['prs', user?.username, { page, pageSize }],
         queryFn: () => fetchPrList(page, pageSize),
