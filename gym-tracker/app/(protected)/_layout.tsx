@@ -1,11 +1,11 @@
-import { Slot, Redirect, Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function ProtectedLayout() {
-    const { isLoggedIn } = useAuth();
-    // isLoading && null;
+    const { user, isLoading } = useAuth();
   
-    if (!isLoggedIn) {
+    if (isLoading) return null;
+    if (!user) {
       return <Redirect href="/(auth)/login" />;
     }
   

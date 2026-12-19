@@ -80,3 +80,9 @@ export const useAuth = () => {
     if (!context) throw new Error('useAuth must be used inside AuthProvider');
     return context;
 }
+
+export const useRequiredUser = () : User => {
+    const { user } = useAuth();
+    if (!user) throw new Error("useRequiredUser called outside a protected route");
+    return user;
+}
