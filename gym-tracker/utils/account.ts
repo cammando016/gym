@@ -67,8 +67,6 @@ export const logon = async (details: LogonFormValues) => {
     })
     const response = await res.json();
 
-    if (res.ok && response.token) await AsyncStorage.setItem('token', response.token);
-
     return {
         status: res.status,
         ...response

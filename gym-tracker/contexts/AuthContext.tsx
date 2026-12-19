@@ -2,69 +2,56 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContextType, User } from '@/types/user';
 import { fetchCurrentUser } from '@/utils/account';
+import { clearToken, getToken, setToken } from '@/utils/token';
 
+const USER_CACHE_KEY = 'user';
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children } : {children: React.ReactNode}) {
     const [user, setUser] = useState<User | null>(null);
-    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const isLoggedIn = user !== null;
 
     useEffect(() => {
         const loadUser = async() => {
             try {
-                const token = await AsyncStorage.getItem('token');
-                if (!token) {
-                    setIsLoading(false);
-                    return;
-                }
+                const token = await getToken();
+                if (!token) return;
 
                 //Check if user already exists in local storage
-                const userString = await AsyncStorage.getItem('user');
+                const cachedUser = await AsyncStorage.getItem(USER_CACHE_KEY);
+                if (cachedUser) setUser(JSON.parse(cachedUser));
 
-                if (userString) {
-                    const storedUser: User = JSON.parse(userString);
-                    setUser(storedUser);
-                } else {
-                    await AsyncStorage.removeItem('token');
-                    setUser(null);
-                    setIsLoggedIn(false);
-                }
-
-                setIsLoggedIn(true);
+                const freshUser = await fetchCurrentUser();
+                setUser(freshUser);
+                await AsyncStorage.setItem(USER_CACHE_KEY, JSON.stringify(freshUser));
             } catch (error) {
                 console.error('Authentication error:', error);
-                await AsyncStorage.removeItem('token');
-                await AsyncStorage.removeItem('user');
-                setUser(null);
-                setIsLoggedIn(false);
+                await clearSession();
             } finally {
                 setIsLoading(false);
             }
         };
-
         loadUser();
     }, []);
 
-    const login = async (token: string, userData: User) => {
-        await AsyncStorage.setItem('token', token);
-        await AsyncStorage.setItem('user', JSON.stringify(userData));
-
-        setUser(userData);
-        setIsLoggedIn(true);
-    }
-
-    const logout = async () => {
-        await AsyncStorage.removeItem('token');
-        await AsyncStorage.removeItem('user');
-
+    const clearSession = async () => {
+        await clearToken();
+        await AsyncStorage.removeItem(USER_CACHE_KEY);
         setUser(null);
-        setIsLoggedIn(false);
     }
+
+    const login = async (token: string, userData: User) => {
+        await setToken(token);
+        await AsyncStorage.setItem(USER_CACHE_KEY, JSON.stringify(userData));
+        setUser(userData);
+    }
+
+    const logout = clearSession;
 
     const refreshUser = async () => {
         const refreshedUser = await fetchCurrentUser();
-        await AsyncStorage.setItem('user', JSON.stringify(refreshedUser));
+        await AsyncStorage.setItem(USER_CACHE_KEY, JSON.stringify(refreshedUser));
         setUser(refreshedUser);
     }
 

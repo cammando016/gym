@@ -1,6 +1,5 @@
 import { LogonFormValues } from "@/types/user";
 import { useState } from "react";
-import { useRouter } from 'expo-router';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { logon } from "@/utils/account";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,17 +9,22 @@ export default function LogonForm() {
         username: '',
         password: ''
     });
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-    const router = useRouter();
     const { login } = useAuth();
 
-    const handleSubmit = async() => {
-        const res = await logon(form);
-        if (res.status === 200) {
-            alert('Successful Logon');
-            login(res.token, res.user);
+    const handleSubmit = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        try {    
+            const res = await logon(form);
+            if (res.status === 200) await login(res.token, res.user);
+            else alert (`Logon Error: ${res.message}`);
+        } catch (error) {
+            alert('Could not reach the server. Please try again.');
+        } finally {
+            setIsSubmitting(false);
         }
-        else alert (`Logon Error: ${res.message}`);
     }
 
     return (
@@ -45,14 +49,10 @@ export default function LogonForm() {
                 <Pressable>
                     <Text>Cancel</Text>
                 </Pressable>
-                <Pressable onPress={handleSubmit}>
-                    <Text>Logon</Text>
+                <Pressable onPress={handleSubmit} disabled={isSubmitting}>
+                    <Text>{isSubmitting ? 'Logging in...' : 'Logon'}</Text>
                 </Pressable>
             </View>
-
-            {/* <Pressable onPress={() => login()}>
-                <Text>Login Test</Text>
-            </Pressable> */}
         </View>
     )
 }
